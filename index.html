@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lexique Français 5ème - Collège</title>
+    <style>
+        :root {
+            /* Couleurs adaptées aux thèmes de 5ème */
+            --voya: #2980b9; /* Voyage/Mer (Bleu) */
+            --soci: #d35400; /* Société/Famille (Orange brique) */
+            --imag: #8e44ad; /* Imaginaire/Moyen Âge (Violet) */
+            --natu: #27ae60; /* Nature (Vert) */
+            --dark: #2c3e50;
+            --bg: #f4f6f7;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg); margin: 0; padding: 10px;
+            display: flex; flex-direction: column; align-items: center;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+        }
+
+        /* MENU DE NAVIGATION */
+        #nav-menu {
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+            width: 100%; max-width: 800px; margin-bottom: 20px;
+        }
+        
+        .nav-btn {
+            flex: 1 1 40%; padding: 12px; border: none; border-radius: 10px;
+            color: white; font-weight: bold; cursor: pointer; text-transform: uppercase;
+            font-size: 0.9rem; transition: transform 0.1s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+            min-width: 140px; text-align: center;
+        }
+        .nav-btn:active { transform: translateY(2px); box-shadow: none; }
+        
+        /* Couleurs des boutons */
+        .btn-voya { background-color: var(--voya); }
+        .btn-soci { background-color: var(--soci); }
+        .btn-imag { background-color: var(--imag); }
+        .btn-natu { background-color: var(--natu); }
+        .active-theme { border: 3px solid #fff; box-shadow: 0 0 0 3px var(--dark); }
+
+        /* ZONE D'AFFICHAGE */
+        #display-panel {
+            width: 95%; max-width: 800px; min-height: 80px;
+            background: var(--dark); color: white; padding: 15px;
+            border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            text-align: center; font-size: 1.1rem; margin-bottom: 20px;
+            border-bottom: 6px solid #95a5a6; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            line-height: 1.4;
+        }
+
+        /* CONTENEUR DES MOTS */
+        #words-area {
+            display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+            max-width: 1000px; margin-bottom: 40px;
+        }
+
+        .word {
+            padding: 8px 12px; border-radius: 15px; font-size: 0.85rem;
+            font-weight: 600; background: white; 
+            border: 1px solid #ddd; cursor: pointer;
+            color: var(--dark);
+            transition: all 0.2s;
+        }
+        
+        /* Couleurs dynamiques selon le thème */
+        .theme-voya .word { border-left: 4px solid var(--voya); }
+        .theme-soci .word { border-left: 4px solid var(--soci); }
+        .theme-imag .word { border-left: 4px solid var(--imag); }
+        .theme-natu .word { border-left: 4px solid var(--natu); }
+
+        .word:active { transform: scale(0.95); background: #eee; }
+
+        /* ZONE QUIZ */
+        #quiz-section {
+            background: white; width: 95%; max-width: 500px; padding: 20px;
+            border-radius: 20px; border: 3px solid var(--dark); text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin-bottom: 50px;
+        }
+
+        .stats { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 15px; font-size: 1.1rem;}
+        #quiz-definition { font-style: italic; margin: 15px 0; min-height: 45px; color: #555; }
+        
+        #quiz-input {
+            padding: 12px; font-size: 16px; border: 2px solid #bdc3c7; border-radius: 8px; width: 80%;
+            outline: none; -webkit-appearance: none; text-align: center;
+        }
+        #quiz-input.correct { background-color: #d4edda; border-color: #27ae60; color: #155724; }
+
+        .btn-action {
+            margin-top: 15px; padding: 12px 25px; background: var(--dark); color: white;
+            border: none; border-radius: 8px; font-size: 1rem; cursor: pointer;
+        }
+
+        h1 { margin: 10px 0 20px 0; font-size: 1.4rem; color: var(--dark); text-align: center; }
+        .subtitle { font-size: 0.9rem; color: #7f8c8d; margin-bottom: 15px; text-align: center; }
+
+    </style>
+</head>
+<body>
+
+    <h1>📚 Vocabulaire Français 5ème</h1>
+    <div class="subtitle">Choisis un thème du programme ci-dessous</div>
+
+    <div id="nav-menu">
+        <button class="nav-btn btn-voya" onclick="loadTheme('voya')">🧭 Le Voyage<br>& L'Aventure</button>
+        <button class="nav-btn btn-soci" onclick="loadTheme('soci')">🎭 Vivre en Société<br>(Famille & Comédie)</button>
+        <button class="nav-btn btn-imag" onclick="loadTheme('imag')">🏰 Mondes Nouveaux<br>(Moyen Âge & Merveilleux)</button>
+        <button class="nav-btn btn-natu" onclick="loadTheme('natu')">🌿 Agir sur le monde<br>(Homme & Nature)</button>
+    </div>
+
+    <div id="display-panel">Sélectionnez un thème pour commencer</div>
+
+    <div id="words-area" class="theme-voya"></div>
+
+    <section id="quiz-section">
+        <div class="stats">
+            <span id="timer-ui">⏱️ 60s</span>
+            <span id="score-ui">⭐ 0</span>
+        </div>
+        <div id="quiz-definition">Apprenez les mots puis lancez le défi !</div>
+        <input type="text" id="quiz-input" placeholder="Réponse..." disabled autocomplete="off" spellcheck="false">
+        <br>
+        <button class="btn-action" id="start-btn" onclick="startGame()">DÉMARRER LE DÉFI</button>
+    </section>
+
+<script>
+    // --- DONNÉES (Adaptées au programme de 5ème) ---
+    const DB = {
+        'voya': [ // THEME 1 : VOYAGE & AVENTURE (Robinson, Île au trésor...)
+            ["Aventure", "Entreprise risquée, événement imprévu et surprenant."],
+            ["Périple", "Grand voyage comportant beaucoup d'étapes."],
+            ["Exploration", "Action de parcourir une terre inconnue."],
+            ["Robinsonnade", "Récit de survie sur une île déserte (comme Robinson)."],
+            ["Naufrage", "Perte d'un bateau en mer."],
+            ["Île", "Terre entourée d'eau, lieu classique de l'aventure."],
+            ["Boussole", "Instrument indiquant le Nord."],
+            ["Carte", "Représentation géographique pour se repérer."],
+            ["Trésor", "Butin recherché par les aventuriers ou pirates."],
+            ["Pirate", "Bandit des mers."],
+            ["Corsaire", "Marin armé autorisé par son roi à attaquer les ennemis."],
+            ["Abordage", "Attaque d'un navire en sautant à son bord."],
+            ["Exotisme", "Ce qui est étranger, lointain et bizarre."],
+            ["Indigène", "Qui est originaire du pays où il vit."],
+            ["Sauvage", "Qui vit en liberté dans la nature, non domestiqué."],
+            ["Civilisation", "État d'avancement des mœurs et des connaissances."],
+            ["Survie", "Fait de rester en vie malgré le danger."],
+            ["Escale", "Arrêt au cours d'un voyage."],
+            ["Itinéraire", "Chemin à suivre pour aller d'un point à un autre."],
+            ["Horizon", "Ligne imaginaire où le ciel et la terre se rejoignent."],
+            ["Incipit", "Début d'un roman qui présente l'histoire."],
+            ["Péripétie", "Événement soudain qui change la situation (action)."],
+            ["Suspense", "Moment d'attente angoissante."],
+            ["Rebondissement", "Événement imprévu qui relance l'action."],
+            ["Climax", "Point culminant, moment le plus intense du récit."],
+            ["Description", "Passage qui permet de voir le décor ou les personnages."],
+            ["Portrait", "Description physique ou morale d'un personnage."],
+            ["Intrépide", "Qui ne tremble pas devant le danger, très courageux."],
+            ["Téméraire", "Trop audacieux, imprudent."],
+            ["Lâche", "Qui manque de courage."],
+            ["Journal de bord", "Cahier où le capitaine note les événements du voyage."],
+            ["Goelette", "Type de navire à voiles."],
+            ["Vigie", "Marin chargé de surveiller l'horizon."],
+            ["Mutinerie", "Révolte des marins contre le capitaine."],
+            ["Tempête", "Violente perturbation atmosphérique."],
+            ["Bivouac", "Campement provisoire en plein air."],
+            ["Expédition", "Voyage organisé dans un but précis."],
+            ["Découverte", "Action de trouver ce qui était inconnu."],
+            ["Frontière", "Limite entre deux territoires."],
+            ["Errance", "Action de marcher sans but précis."],
+            ["Solitude", "État de quelqu'un qui est seul."],
+            ["Ingéniosité", "Capacité à trouver des solutions (bricolage, idées)."],
+            ["Épave", "Restes d'un navire ou véhicule détruit."],
+            ["Rescapé", "Personne qui a échappé à la mort."],
+            ["Récit", "Histoire racontée (orale ou écrite)."],
+            ["Héros", "Personnage principal qui accomplit des exploits."],
+            ["Vagabond", "Personne qui erre sans domicile."],
+            ["Quête", "Recherche obstinée de quelque chose."]
+        ],
+        'soci': [ // THEME 2 : VIVRE EN SOCIÉTÉ (Molière, Famille)
+            ["Comédie", "Pièce de théâtre qui fait rire et finit bien."],
+            ["Farce", "Petite pièce comique grossière (coups de bâton)."],
+            ["Dramaturge", "Auteur de pièces de théâtre."],
+            ["Molière", "Célèbre auteur comique du XVIIe siècle."],
+            ["Scène", "Division d'un acte ou espace de jeu."],
+            ["Acte", "Grande division d'une pièce de théâtre."],
+            ["Didascalie", "Indication de mise en scène (en italique)."],
+            ["Réplique", "Parole prononcée par un personnage."],
+            ["Tirade", "Longue réplique d'un personnage sans interruption."],
+            ["Monologue", "Scène où un personnage parle seul."],
+            ["Aparté", "Parole dite 'à part', entendue par le public mais pas les autres personnages."],
+            ["Quiproquo", "Malentendu (on prend une personne pour une autre)."],
+            ["Coup de théâtre", "Renversement brutal de situation."],
+            ["Intrigue", "L'ensemble de l'histoire."],
+            ["Dénouement", "La fin de l'histoire où les problèmes se résolvent."],
+            ["Valet", "Domestique (souvent rusé comme Scapin)."],
+            ["Maître", "Celui qui donne les ordres."],
+            ["Bourgeois", "Habitant aisé de la ville (souvent moqué)."],
+            ["Avare", "Personne qui refuse de dépenser son argent."],
+            ["Hypocrite", "Personne qui cache ses véritables sentiments."],
+            ["Rusé", "Qui utilise la finesse et la tromperie."],
+            ["Stratagème", "Ruse habile pour tromper quelqu'un."],
+            ["Fourberie", "Tromperie, tour pendable (comme Scapin)."],
+            ["Bastonnade", "Coups de bâton (punition comique)."],
+            ["Conflit", "Opposition, désaccord fort."],
+            ["Génération", "Ensemble des personnes du même âge (conflit pères/fils)."],
+            ["Autorité", "Pouvoir de commander."],
+            ["Obéissance", "Action de se soumettre aux ordres."],
+            ["Mariage", "Union légale (souvent forcée dans les comédies classiques)."],
+            ["Dot", "Argent apporté par la femme au mariage."],
+            ["Héritage", "Biens transmis après la mort."],
+            ["Famille", "Groupe formé par les parents et enfants."],
+            ["Fratrie", "Ensemble des frères et sœurs."],
+            ["Rivalité", "Situation de concurrence."],
+            ["Solidarité", "Entraide entre les membres d'un groupe."],
+            ["Société", "Ensemble d'individus vivant avec des règles."],
+            ["Injustice", "Manque de justice, inégalité."],
+            ["Préjugé", "Opinion faite sans réfléchir."],
+            ["Rumeur", "Bruit qui court, information non vérifiée."],
+            ["Secret", "Ce qui doit rester caché."],
+            ["Mensonge", "Affirmation contraire à la vérité."],
+            ["Pardon", "Action d'excuser une faute."],
+            ["Réconciliation", "Rétablissement de l'entente."],
+            ["Émotion", "Trouble passager (joie, colère, peur)."],
+            ["Sentiment", "État affectif durable (amour, haine)."],
+            ["Satire", "Critique moqueuse des défauts."],
+            ["Ridicule", "Qui prête à rire par sa bêtise."],
+            ["Caricature", "Exagération des traits pour amuser."]
+        ],
+        'imag': [ // THEME 3 : IMAGINER DES MONDES (Moyen Âge, Merveilleux)
+            ["Merveilleux", "Univers où la magie est normale et acceptée."],
+            ["Fantastique", "Irruption de l'étrange dans le monde réel (provoque la peur)."],
+            ["Moyen Âge", "Période historique (Vème au XVème siècle)."],
+            ["Chevalier", "Combattant à cheval, noble."],
+            ["Adoubement", "Cérémonie pour devenir chevalier."],
+            ["Blason", "Emblème (dessin) sur le bouclier."],
+            ["Écu", "Bouclier du chevalier."],
+            ["Heaume", "Casque du chevalier."],
+            ["Haubert", "Cotte de mailles."],
+            ["Destrier", "Cheval de guerre."],
+            ["Tournoi", "Combat festif entre chevaliers."],
+            ["Joute", "Combat à la lance entre deux chevaliers."],
+            ["Courtois", "Poli, raffiné, respectueux des dames (Amour courtois)."],
+            ["Prouesse", "Action d'éclat, exploit héroïque."],
+            ["Vaillance", "Grand courage."],
+            ["Lâcheté", "Manque de courage."],
+            ["Honneur", "Estime de soi et réputation."],
+            ["Serment", "Promesse solennelle."],
+            ["Fidélité", "Respect de la parole donnée au seigneur."],
+            ["Féal", "Fidèle (terme ancien)."],
+            ["Félon", "Traître, qui rompt son serment."],
+            ["Quête", "Mission difficile (ex: chercher le Graal)."],
+            ["Graal", "Coupe sacrée recherchée par les chevaliers d'Arthur."],
+            ["Table Ronde", "Table légendaire du Roi Arthur (égalité)."],
+            ["Merlin", "L'enchanteur, conseiller d'Arthur."],
+            ["Fée", "Être surnaturel féminin avec des pouvoirs."],
+            ["Sorcière", "Femme pratiquant la magie (souvent maléfique)."],
+            ["Dragon", "Monstre reptilien crachant du feu."],
+            ["Monstre", "Créature effrayante et anormale."],
+            ["Géant", "Être humain de taille démesurée."],
+            ["Nain", "Être de petite taille, souvent forgeron."],
+            ["Philtre", "Boisson magique (philtre d'amour)."],
+            ["Talisman", "Objet portant bonheur ou magique."],
+            ["Maléfice", "Sortilège pour faire du mal."],
+            ["Enchantement", "Action magique."],
+            ["Métamorphose", "Transformation d'un être en un autre."],
+            ["Forêt", "Lieu mystérieux, souvent enchanté (Brocéliande)."],
+            ["Donjon", "Tour principale du château fort."],
+            ["Pont-levis", "Pont mobile à l'entrée du château."],
+            ["Remparts", "Murs de protection du château."],
+            ["Légende", "Récit mêlant histoire et imaginaire."],
+            ["Mythe", "Récit fondateur explicatif."],
+            ["Épopée", "Long poème racontant des exploits."],
+            ["Chrétien de Troyes", "Auteur célèbre de romans de chevalerie (Yvain, Lancelot)."],
+            ["Graal", "Objet mythique de la quête arthurienne."],
+            ["Errant", "Chevalier qui voyage sans cesse (Chevalier errant)."]
+        ],
+        'natu': [ // THEME 4 : AGIR SUR LE MONDE (Nature & Homme)
+            ["Nature", "Le monde physique non transformé par l'homme."],
+            ["Environnement", "Ce qui nous entoure."],
+            ["Paysage", "Vue d'ensemble d'un lieu."],
+            ["Panorama", "Vaste vue embrassant tout l'horizon."],
+            ["Faune", "Ensemble des animaux."],
+            ["Flore", "Ensemble des plantes."],
+            ["Biodiversité", "Diversité des espèces vivantes."],
+            ["Écosystème", "Système formé par un milieu et ses habitants."],
+            ["Sauvage", "Qui n'a pas été modifié par l'homme."],
+            ["Domestique", "Qui vit auprès de l'homme."],
+            ["Bucolique", "Qui évoque la campagne paisible."],
+            ["Champêtre", "Relatif aux champs, à la campagne."],
+            ["Rustique", "Simple, brut, peu raffiné."],
+            ["Hostile", "Qui est menaçant, dangereux (nature hostile)."],
+            ["Bienveillant", "Qui veut du bien."],
+            ["Harmonie", "Entente parfaite, équilibre."],
+            ["Saison", "Période de l'année (Printemps, Été...)."],
+            ["Éléments", "Le feu, l'eau, la terre, l'air."],
+            ["Aube", "Le lever du soleil."],
+            ["Crépuscule", "La tombée de la nuit."],
+            ["Zénith", "Point le plus haut du soleil dans le ciel."],
+            ["Contemplation", "Observation attentive et admirative."],
+            ["Lyrisme", "Expression des sentiments personnels (souvent face à la nature)."],
+            ["Personnification", "Donner des traits humains à une chose/animal."],
+            ["Métaphore", "Comparaison sans mot outil."],
+            ["Comparaison", "Rapprochement avec 'comme', 'tel'..."],
+            ["Allégorie", "Idée abstraite représentée par une image concrète."],
+            ["Fable", "Petit récit avec des animaux et une morale."],
+            ["Morale", "Leçon de conduite."],
+            ["Anthropomorphisme", "Attribuer des réactions humaines aux animaux."],
+            ["Responsabilité", "Fait de devoir répondre de ses actes."],
+            ["Protection", "Action de défendre contre un danger."],
+            ["Pollution", "Dégradation du milieu par des déchets."],
+            ["Déforestation", "Destruction des forêts."],
+            ["Catastrophe", "Événement destructeur."],
+            ["Tempête", "Violent orage ou vent."],
+            ["Ouragan", "Tempête très violente."],
+            ["Sécheresse", "Absence prolongée de pluie."],
+            ["Déluge", "Pluie torrentielle."],
+            ["Aventure", "L'homme face à la nature (Jack London)."],
+            ["Jules Verne", "Auteur mélangeant science, voyage et nature."],
+            ["Jean de La Fontaine", "Auteur célèbre de fables."],
+            ["Descriptions", "Passages peignant le décor."],
+            ["Sensations", "Ce que l'on perçoit par les 5 sens."],
+            ["Visuel", "Relatif à la vue."],
+            ["Auditif", "Relatif à l'ouïe."],
+            ["Olfactif", "Relatif à l'odorat (odeurs)."],
+            ["Gustatif", "Relatif au goût."],
+            ["Tactile", "Relatif au toucher."]
+        ]
+    };
+
+    // --- LOGIQUE JEU (Identique fichier précédent) ---
+    let currentThemeData = [];
+    let currentScore = 0;
+    let currentTarget = "";
+    let timerInterval = null;
+    let timeLeft = 60;
+    let gameActive = false;
+
+    // Elements
+    const wordsArea = document.getElementById('words-area');
+    const displayPanel = document.getElementById('display-panel');
+    const quizInput = document.getElementById('quiz-input');
+    const scoreUi = document.getElementById('score-ui');
+    const timerUi = document.getElementById('timer-ui');
+    const quizDef = document.getElementById('quiz-definition');
+    const startBtn = document.getElementById('start-btn');
+    const menuBtns = document.querySelectorAll('.nav-btn');
+
+    // Charger un thème
+    function loadTheme(themeKey) {
+        // Reset visuel menu
+        menuBtns.forEach(b => b.classList.remove('active-theme'));
+        document.querySelector(`.btn-${themeKey}`).classList.add('active-theme');
+        
+        // Update data
+        currentThemeData = DB[themeKey];
+        wordsArea.innerHTML = "";
+        wordsArea.className = `theme-${themeKey}`;
+        
+        // Couleur bordure panel
+        const colorMap = {'voya': '#2980b9', 'soci': '#d35400', 'imag': '#8e44ad', 'natu': '#27ae60'};
+        displayPanel.style.borderBottomColor = colorMap[themeKey];
+
+        // Générer les mots
+        currentThemeData.forEach(item => {
+            const [word, def] = item;
+            const div = document.createElement('div');
+            div.className = 'word';
+            div.innerText = word;
+            
+            // Interaction (Click / Touch)
+            const showDef = (e) => {
+                if(e.type === 'touchstart') e.preventDefault();
+                displayPanel.innerHTML = `<strong>${word}</strong>&nbsp;: ${def}`;
+            };
+            
+            div.addEventListener('click', showDef);
+            div.addEventListener('touchstart', showDef, {passive:false});
+            wordsArea.appendChild(div);
+        });
+
+        // Reset Quiz zone
+        resetQuizUI();
+        displayPanel.innerHTML = "Thème chargé ! Touchez un mot pour voir sa définition.";
+    }
+
+    function resetQuizUI() {
+        clearInterval(timerInterval);
+        gameActive = false;
+        currentScore = 0;
+        timeLeft = 60;
+        scoreUi.innerText = "⭐ 0";
+        timerUi.innerText = "⏱️ 60s";
+        timerUi.style.color = "var(--dark)";
+        quizInput.value = "";
+        quizInput.disabled = true;
+        quizInput.className = "";
+        startBtn.style.display = "inline-block";
+        startBtn.innerText = "DÉMARRER LE DÉFI";
+        quizDef.innerText = "Apprenez les mots ci-dessus puis lancez le défi !";
+    }
+
+    function startGame() {
+        if(!currentThemeData || currentThemeData.length === 0) {
+            alert("Veuillez choisir un thème d'abord !");
+            return;
+        }
+        
+        gameActive = true;
+        currentScore = 0;
+        timeLeft = 60;
+        startBtn.style.display = "none";
+        quizInput.disabled = false;
+        quizInput.focus();
+        
+        nextQuestion();
+        
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerUi.innerText = "⏱️ " + timeLeft + "s";
+            if(timeLeft <= 10) timerUi.style.color = "#c0392b";
+            if(timeLeft <= 0) endGame();
+        }, 1000);
+    }
+
+    function nextQuestion() {
+        if(!gameActive) return;
+        const rand = Math.floor(Math.random() * currentThemeData.length);
+        const [w, d] = currentThemeData[rand];
+        currentTarget = w.toLowerCase();
+        quizDef.innerHTML = d;
+        quizInput.value = "";
+        quizInput.className = "";
+    }
+
+    quizInput.addEventListener('input', () => {
+        if(!gameActive) return;
+        const val = quizInput.value.toLowerCase().trim();
+        if(val === currentTarget) {
+            currentScore++;
+            scoreUi.innerText = "⭐ " + currentScore;
+            quizInput.className = "correct";
+            setTimeout(nextQuestion, 400);
+        }
+    });
+
+    function endGame() {
+        clearInterval(timerInterval);
+        gameActive = false;
+        quizInput.disabled = true;
+        quizDef.innerHTML = `🏁 <strong>Terminé !</strong> Score : ${currentScore} points.`;
+        startBtn.innerText = "REJOUER";
+        startBtn.style.display = "inline-block";
+    }
+
+    // Chargement initial
+    loadTheme('voya'); 
+
+</script>
+</body>
+</html>
